@@ -963,25 +963,32 @@ export const queries = {
     return ids.slice(0, limit).map((id) => ({ id }));
   },
 
-  /** sitemap 用の市区町村 [pref_slug, city_slug]（施設1件以上）。agg 'sitemapAreas' */
-  async sitemapAreaSlugs(): Promise<Array<[string, string]>> {
-    return aggOrLive<Array<[string, string]>>("sitemapAreas", async () =>
-      (await safeAll<{ pref_slug: string; city_slug: string }>(
-        "SELECT pref_slug, city_slug FROM area WHERE facility_count > 0 ORDER BY pref_slug, city_slug",
-      )).map((r) => [r.pref_slug, r.city_slug] as [string, string]),
+  /**
+   * sitemap 用の市区町村 [pref_slug, city_slug]（施設 minFacilities 件以上）。agg 'sitemapAreaCounts'
+   * （[[pref_slug, city_slug, facility_count], ...]・施設1件以上すべて）を読み、しきい値はここで掛ける。
+   * しきい値は lib/sitemapPolicy.ts。
+   */
+  async sitemapAreaSlugs(minFacilities = 1): Promise<Array<[string, string]>> {
+    const rows = await aggOrLive<Array<[string, string, number]>>("sitemapAreaCounts", async () =>
+      (await safeAll<{ pref_slug: string; city_slug: string; n: number }>(
+        "SELECT pref_slug, city_slug, facility_count AS n FROM area WHERE facility_count > 0 ORDER BY pref_slug, city_slug",
+      )).map((r) => [r.pref_slug, r.city_slug, Number(r.n)] as [string, string, number]),
     );
+    return rows.filter((r) => Number(r[2]) >= minFacilities).map(([p, c]) => [p, c] as [string, string]);
   },
 
   /**
-   * sitemap 用の法人 slug（事業所1件以上＝index 対象の法人すべて）。agg 'corporationSlugs'。
-   * 以前は事業所2件以上・上位3,000件だけで、1件の法人（約8,500件）と2件以上の残りが漏れていた。
+   * sitemap 用の法人 slug（事業所 minFacilities 件以上）。agg 'corporationSlugCounts'
+   * （[[slug, facility_count], ...]・事業所1件以上＝index 対象の法人すべて・facility_count DESC, slug 順）を読み、
+   * しきい値はここで掛ける。しきい値は lib/sitemapPolicy.ts（法人ページ自体は1件でも index のまま）。
    */
-  async allCorporationSlugs(): Promise<string[]> {
-    return aggOrLive<string[]>("corporationSlugs", async () =>
-      (await safeAll<{ slug: string }>(
-        "SELECT slug FROM corporation WHERE facility_count > 0 ORDER BY facility_count DESC, slug",
-      )).map((r) => r.slug),
+  async allCorporationSlugs(minFacilities = 1): Promise<string[]> {
+    const rows = await aggOrLive<Array<[string, number]>>("corporationSlugCounts", async () =>
+      (await safeAll<{ slug: string; n: number }>(
+        "SELECT slug, facility_count AS n FROM corporation WHERE facility_count > 0 ORDER BY facility_count DESC, slug",
+      )).map((r) => [r.slug, Number(r.n)] as [string, number]),
     );
+    return rows.filter((r) => Number(r[1]) >= minFacilities).map(([s]) => s);
   },
 
   /**

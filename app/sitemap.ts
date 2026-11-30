@@ -2,13 +2,16 @@ import type { MetadataRoute } from "next";
 import { queries } from "@/lib/db";
 import { abs, seg } from "@/lib/site";
 import { RANKING_AXES } from "@/lib/ranking";
+import { SITEMAP_CITY_MIN_FACILITIES } from "@/lib/sitemapPolicy";
 
 // D1から都度生成する（ビルド時にデータが無くても壊れない）
 export const dynamic = "force-dynamic";
 
 // noindex のページは載せない。sitemapの上限(5万URL)に収まるよう施設は上限を掛ける。
 // 法人ページは /hojin/sitemap.xml に分けた（2026-10-16）。両方を /sitemap_index.xml から辿れる。
-// 読む D1 行: agg の4 key（siteStats・typeCounts・sitemapAreas・indexableFacilityIds）を各1行。
+// 市区町村ページは施設 SITEMAP_CITY_MIN_FACILITIES 件以上だけ載せる（lib/sitemapPolicy.ts・ページは index のまま）。
+// 都道府県ページ（/area/{都道府県}/）は市区町村の絞りに関係なく全47件を載せる。
+// 読む D1 行: agg の4 key（siteStats・typeCounts・sitemapAreaCounts・indexableFacilityIds）を各1行。
 // いずれも cachedAgg で6時間キャッシュされるので、当たれば0行。
 const FACILITY_LIMIT = 45000;
 
@@ -26,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const prefSlugs = [...new Set(areas.map(([p]) => p).filter(Boolean))];
+  const cityAreas = await queries.sitemapAreaSlugs(SITEMAP_CITY_MIN_FACILITIES); // cachedAgg のメモに当たる
 
   // 並べ替え一覧。絞り込み無しのURLだけを載せる
   // （?pref= / ?type= 付きは薄い組み合わせが noindex になるため sitemap には出さない）。
@@ -46,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: abs("/data/"), lastModified: LIST_LASTMOD, priority: 0.5 },
     ...rankingEntries,
     ...prefSlugs.map((p) => ({ url: abs(`/area/${seg(p)}/`), lastModified: LIST_LASTMOD, priority: 0.7 })),
-    ...areas.map(([p, c]) => ({ url: abs(`/area/${seg(p)}/${seg(c)}/`), priority: 0.7 })),
+    ...cityAreas.map(([p, c]) => ({ url: abs(`/area/${seg(p)}/${seg(c)}/`), priority: 0.7 })),
     ...types.map((t) => ({ url: abs(`/type/${seg(t.service_type_slug)}/`), lastModified: LIST_LASTMOD, priority: 0.7 })),
     ...facilities.map((f) => ({ url: abs(`/facility/${seg(f.id)}/`), priority: 0.5 })),
   ];

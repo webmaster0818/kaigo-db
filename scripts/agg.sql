@@ -96,17 +96,20 @@ INSERT OR REPLACE INTO agg (key, value)
 SELECT 'indexableFacilityIds', COALESCE(json_group_array(id), '[]')
 FROM (SELECT id FROM facility WHERE is_indexable = 1 ORDER BY id);
 
--- sitemap の市区町村（施設1件以上・pref_slug, city_slug 順）。[[pref_slug, city_slug], ...]
--- lib/db.ts sitemapAreaSlugs の live と同じ条件・並び順。
+-- sitemap の市区町村（施設1件以上・pref_slug, city_slug 順）。[[pref_slug, city_slug, facility_count], ...]
+-- lib/db.ts sitemapAreaSlugs の live と同じ条件・並び順。載せるしきい値は lib/sitemapPolicy.ts（コード側で掛ける）。
+-- BEGIN sitemapCounts
 INSERT OR REPLACE INTO agg (key, value)
-SELECT 'sitemapAreas', COALESCE(json_group_array(json_array(pref_slug, city_slug)), '[]')
-FROM (SELECT pref_slug, city_slug FROM area WHERE facility_count > 0 ORDER BY pref_slug, city_slug);
+SELECT 'sitemapAreaCounts', COALESCE(json_group_array(json_array(pref_slug, city_slug, facility_count)), '[]')
+FROM (SELECT pref_slug, city_slug, facility_count FROM area WHERE facility_count > 0 ORDER BY pref_slug, city_slug);
 
--- sitemap の法人 slug（/hojin/sitemap.xml）。事業所1件以上＝listRobots で index になる法人すべて。
--- 並びは facility_count DESC, slug（lib/db.ts allCorporationSlugs の live と同じ）。
+-- sitemap の法人 slug と事業所数（/hojin/sitemap.xml）。事業所1件以上＝listRobots で index になる法人すべて。
+-- [[slug, facility_count], ...]。並びは facility_count DESC, slug（lib/db.ts allCorporationSlugs の live と同じ）。
+-- 載せるしきい値は lib/sitemapPolicy.ts（コード側で掛ける）。
 INSERT OR REPLACE INTO agg (key, value)
-SELECT 'corporationSlugs', COALESCE(json_group_array(slug), '[]')
-FROM (SELECT slug FROM corporation WHERE facility_count > 0 ORDER BY facility_count DESC, slug);
+SELECT 'corporationSlugCounts', COALESCE(json_group_array(json_array(slug, facility_count)), '[]')
+FROM (SELECT slug, facility_count FROM corporation WHERE facility_count > 0 ORDER BY facility_count DESC, slug);
+-- END sitemapCounts
 
 -- 種別×市区町村ページ（/type/{種別}/{都道府県}/{市区町村}/・/type/sitemap.xml）を作る組み合わせ。
 -- index 対象施設が3件以上（lib/typeCity.ts の TYPE_CITY_MIN_INDEXABLE と揃える）。
