@@ -1,0 +1,188 @@
+{
+ "acquired_on": "2026-09-29",
+ "prefs": {
+  "toyama": {
+   "total": 335,
+   "cities": 15,
+   "top_cities": [
+    {
+     "city": "富山市",
+     "count": 99
+    },
+    {
+     "city": "高岡市",
+     "count": 59
+    },
+    {
+     "city": "射水市",
+     "count": 30
+    }
+   ],
+   "types": [
+    {
+     "type": "グループホーム",
+     "count": 194,
+     "cap_n": 96,
+     "cap_min": 6,
+     "cap_max": 27
+    },
+    {
+     "type": "特別養護老人ホーム",
+     "count": 87,
+     "cap_n": 27,
+     "cap_min": 30,
+     "cap_max": 100
+    },
+    {
+     "type": "介護老人保健施設",
+     "count": 48,
+     "cap_n": 16,
+     "cap_min": 18,
+     "cap_max": 150
+    },
+    {
+     "type": "有料老人ホーム（特定施設）",
+     "count": 6,
+     "cap_n": 1,
+     "cap_min": 35,
+     "cap_max": 35
+    }
+   ],
+   "cap_n": 140,
+   "corp_n": 182,
+   "no_corp_no": 13,
+   "top_corps": [
+    {
+     "name": "トータル・メディカル津沢株式会社",
+     "count": 7
+    },
+    {
+     "name": "株式会社北陸福祉会",
+     "count": 6
+    }
+   ]
+  },
+  "fukui": {
+   "total": 225,
+   "cities": 17,
+   "top_cities": [
+    {
+     "city": "福井市",
+     "count": 72
+    },
+    {
+     "city": "敦賀市",
+     "count": 24
+    },
+    {
+     "city": "坂井市",
+     "count": 22
+    }
+   ],
+   "types": [
+    {
+     "type": "グループホーム",
+     "count": 107,
+     "cap_n": 53,
+     "cap_min": 9,
+     "cap_max": 27
+    },
+    {
+     "type": "特別養護老人ホーム",
+     "count": 70,
+     "cap_n": 25,
+     "cap_min": 30,
+     "cap_max": 105
+    },
+    {
+     "type": "介護老人保健施設",
+     "count": 35,
+     "cap_n": 9,
+     "cap_min": 29,
+     "cap_max": 160
+    },
+    {
+     "type": "有料老人ホーム（特定施設）",
+     "count": 13,
+     "cap_n": 5,
+     "cap_min": 18,
+     "cap_max": 218
+    }
+   ],
+   "cap_n": 92,
+   "corp_n": 136,
+   "no_corp_no": 2,
+   "top_corps": [
+    {
+     "name": "福井県民生活協同組合",
+     "count": 7
+    },
+    {
+     "name": "社会福祉法人敬仁会",
+     "count": 5
+    }
+   ]
+  },
+  "tottori": {
+   "total": 208,
+   "cities": 19,
+   "top_cities": [
+    {
+     "city": "鳥取市",
+     "count": 58
+    },
+    {
+     "city": "米子市",
+     "count": 55
+    },
+    {
+     "city": "倉吉市",
+     "count": 23
+    }
+   ],
+   "types": [
+    {
+     "type": "グループホーム",
+     "count": 100,
+     "cap_n": 81,
+     "cap_min": 9,
+     "cap_max": 27
+    },
+    {
+     "type": "介護老人保健施設",
+     "count": 50,
+     "cap_n": 30,
+     "cap_min": 10,
+     "cap_max": 106
+    },
+    {
+     "type": "特別養護老人ホーム",
+     "count": 45,
+     "cap_n": 27,
+     "cap_min": 30,
+     "cap_max": 100
+    },
+    {
+     "type": "有料老人ホーム（特定施設）",
+     "count": 13,
+     "cap_n": 9,
+     "cap_min": 14,
+     "cap_max": 118
+    }
+   ],
+   "cap_n": 147,
+   "corp_n": 80,
+   "no_corp_no": 1,
+   "top_corps": [
+    {
+     "name": "社会福祉法人こうほうえん",
+     "count": 20
+    },
+    {
+     "name": "社会福祉法人敬仁会",
+     "count": 12
+    }
+   ]
+  }
+ }
+}

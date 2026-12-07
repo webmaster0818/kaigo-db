@@ -8,6 +8,7 @@ import { listRobots } from "@/lib/indexing";
 import Breadcrumb from "@/components/Breadcrumb";
 import SourceNote from "@/components/SourceNote";
 import EmptyState from "@/components/EmptyState";
+import { prefSummary } from "@/lib/prefSummary";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export default async function PrefPage({ params }: { params: Params }) {
 
   const [meta, cities] = await Promise.all([queries.meta(), queries.citiesByPref(pref)]);
   const total = cities.reduce((s, c) => s + c.facility_count, 0);
+  const summary = total > 0 ? prefSummary(pref, prefName) : null;
 
   return (
     <main>
@@ -53,6 +55,14 @@ export default async function PrefPage({ params }: { params: Params }) {
           ? <>掲載 <span className="tabular-nums">{total.toLocaleString()}</span> 件／{cities.length} 市区町村</>
           : "この都道府県のデータは現在掲載しておりません。"}
       </p>
+
+      {summary && (
+        <div className="mb-8 max-w-3xl space-y-2 text-sm leading-relaxed">
+          {summary.map((t, i) => (
+            <p key={i} className={i === summary.length - 1 ? "text-muted" : undefined}>{t}</p>
+          ))}
+        </div>
+      )}
 
       {total === 0 ? (
         <EmptyState />
