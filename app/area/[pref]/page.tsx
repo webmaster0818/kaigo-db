@@ -9,6 +9,7 @@ import Breadcrumb from "@/components/Breadcrumb";
 import SourceNote from "@/components/SourceNote";
 import EmptyState from "@/components/EmptyState";
 import { prefSummary } from "@/lib/prefSummary";
+import { prefFacts, CHECKED_ON } from "@/lib/prefFacts";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,7 @@ export default async function PrefPage({ params }: { params: Params }) {
   const [meta, cities] = await Promise.all([queries.meta(), queries.citiesByPref(pref)]);
   const total = cities.reduce((s, c) => s + c.facility_count, 0);
   const summary = total > 0 ? prefSummary(pref, prefName) : null;
+  const facts = prefFacts(pref, prefName);
 
   return (
     <main>
@@ -62,6 +64,27 @@ export default async function PrefPage({ params }: { params: Params }) {
             <p key={i} className={i === summary.length - 1 ? "text-muted" : undefined}>{t}</p>
           ))}
         </div>
+      )}
+
+      {facts && (
+        <section className="mb-8 max-w-3xl text-sm leading-relaxed">
+          <h2 className="mb-2 text-base font-bold">{prefName}の介護保険の公表値と県の計画</h2>
+          <ul className="space-y-2">
+            {facts.map((f, i) => (
+              <li key={i}>
+                {f.text}
+                <span className="text-muted">
+                  （出典：
+                  <a href={f.source.url} rel="noopener noreferrer" target="_blank" className="underline hover:text-accent">
+                    {f.source.name}
+                  </a>
+                  ）
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[11px] text-muted">確認日：{CHECKED_ON}</p>
+        </section>
       )}
 
       {total === 0 ? (
