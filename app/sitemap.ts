@@ -19,6 +19,10 @@ const FACILITY_LIMIT = 45000;
 // /ranking/・/area/tokyo/ などが、D1を読めず noindex を返していた 9/30〜10/10 のクロール結果のまま残っているため、
 // 変更日を示して再クロールを促す（施設・法人の個別ページには付けない）。
 const LIST_LASTMOD = "2026-10-16";
+// 県ページで本文を足した日（lib/prefFacts.ts・2026-12-15 C7）。載っていない県は LIST_LASTMOD のまま
+const PREF_LASTMOD: Record<string, string> = {
+  iwate: "2026-12-15", tochigi: "2026-12-15", nara: "2026-12-15", shimane: "2026-12-15", kagawa: "2026-12-15", oita: "2026-12-15",
+};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [types, areas, facilities, total] = await Promise.all([
@@ -49,7 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: abs("/hojin/"), lastModified: LIST_LASTMOD, priority: 0.6 },
     { url: abs("/data/"), lastModified: LIST_LASTMOD, priority: 0.5 },
     ...rankingEntries,
-    ...prefSlugs.map((p) => ({ url: abs(`/area/${seg(p)}/`), lastModified: LIST_LASTMOD, priority: 0.7 })),
+    ...prefSlugs.map((p) => ({ url: abs(`/area/${seg(p)}/`), lastModified: PREF_LASTMOD[p] ?? LIST_LASTMOD, priority: 0.7 })),
     ...cityAreas.map(([p, c]) => ({ url: abs(`/area/${seg(p)}/${seg(c)}/`), priority: 0.7 })),
     ...types.map((t) => ({ url: abs(`/type/${seg(t.service_type_slug)}/`), lastModified: LIST_LASTMOD, priority: 0.7 })),
     ...facilities.map((f) => ({ url: abs(`/facility/${seg(f.id)}/`), priority: 0.5 })),
