@@ -19,9 +19,11 @@ const FACILITY_LIMIT = 45000;
 // /ranking/・/area/tokyo/ などが、D1を読めず noindex を返していた 9/30〜10/10 のクロール結果のまま残っているため、
 // 変更日を示して再クロールを促す（施設・法人の個別ページには付けない）。
 const LIST_LASTMOD = "2026-10-16";
-// 県ページで本文を足した日（lib/prefFacts.ts・2026-12-15 C7）。載っていない県は LIST_LASTMOD のまま
+// 県ページで本文を足した日（lib/prefFacts.ts・2026-12-15・12-16 C7）。載っていない県は LIST_LASTMOD のまま
 const PREF_LASTMOD: Record<string, string> = {
   iwate: "2026-12-15", tochigi: "2026-12-15", nara: "2026-12-15", shimane: "2026-12-15", kagawa: "2026-12-15", oita: "2026-12-15",
+  shiga: "2026-12-16", ishikawa: "2026-12-16", yamaguchi: "2026-12-16", saga: "2026-12-16", ehime: "2026-12-16", yamanashi: "2026-12-16",
+  toyama: "2026-12-07", fukui: "2026-12-07", tottori: "2026-12-07", // 冒頭の要約を足した日（dff33f4）
 };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

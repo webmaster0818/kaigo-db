@@ -9,7 +9,7 @@ import Breadcrumb from "@/components/Breadcrumb";
 import SourceNote from "@/components/SourceNote";
 import EmptyState from "@/components/EmptyState";
 import { prefSummary } from "@/lib/prefSummary";
-import { prefFacts, CHECKED_ON } from "@/lib/prefFacts";
+import { prefFacts, checkedOn } from "@/lib/prefFacts";
 
 export const dynamic = "force-dynamic";
 
@@ -83,7 +83,7 @@ export default async function PrefPage({ params }: { params: Params }) {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-muted">確認日：{CHECKED_ON}</p>
+          <p className="mt-2 text-[11px] text-muted">確認日：{checkedOn(pref)}</p>
         </section>
       )}
 
