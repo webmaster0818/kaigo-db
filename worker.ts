@@ -30,6 +30,11 @@ const CLOUD_ASN = new Set<number>([
   136907, 55990, // Huawei Cloud
 ]);
 
+// 2026-12-16(UTC)、Google Cloud 上の1つの IP が通常の Chrome を名乗って /?lat= を1日16,046回巡回し、
+// D1 の読み取りが約740万行（日次上限500万行）になった。/?lat= は robots.txt で拒否している範囲。
+// AS ごと止めると同じ回線・VPN の人の検索も止まるので、この IP だけを周辺検索から外す。
+const CRAWLER_IP = new Set<string>(["35.206.124.100"]);
+
 // ---------------------------------------------------------------------------
 // トップの地名検索（/?q=）の上限（2026-10-28）
 // ---------------------------------------------------------------------------
@@ -291,7 +296,7 @@ export default {
       return Response.redirect(`https://kaigo-database.com${url.pathname}${url.search}`, 301);
     }
     const asn = Number((request as unknown as { cf?: { asn?: number } }).cf?.asn ?? 0);
-    if (isSearchRequest(url) && (BOT_UA.test(request.headers.get("user-agent") ?? "") || CLOUD_ASN.has(asn))) {
+    if (isSearchRequest(url) && (BOT_UA.test(request.headers.get("user-agent") ?? "") || CLOUD_ASN.has(asn) || CRAWLER_IP.has(request.headers.get("cf-connecting-ip") ?? ""))) {
       return new Response("Search results are not available to crawlers (see /robots.txt).\n", {
         status: 403,
         headers: {
